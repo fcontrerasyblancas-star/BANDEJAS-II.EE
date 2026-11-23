@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visor Valorizados CSII</title>
+<style>
+  :root {
+    --bg: #eef1f4; --panel: #ffffff; --fg: #1d2329; --muted: #5d6874; --line: #d5dbe1;
+    --red: #d62828; --gray: #9aa5b1; --sel: #f2b705; --accent: #1f5f8b;
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15191d; --panel: #1f252b; --fg: #e7ecf0; --muted: #9aa6b2; --line: #2f3740; --gray: #6b7680; --accent: #6fb3e0; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font); display: grid; grid-template-columns: 320px 1fr; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+  h1 { font-size: 17px; margin: 0; }
+  .sub { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .box h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0; }
+  .rule code { background: color-mix(in srgb, var(--line) 60%, transparent); padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+  .legend { display: flex; flex-direction: column; gap: 6px; }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .stat { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  .stat b { font-size: 15px; }
+  label.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .btn { display: inline-flex; justify-content: center; align-items: center; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+  .row { display: flex; gap: 6px; }
+  .row input { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; }
+  #info dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 13px; }
+  #info dt { color: var(--muted); }
+  #info dd { margin: 0; word-break: break-word; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; color: #fff; }
+  main { position: relative; min-width: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #status { position: absolute; left: 16px; bottom: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12px; color: var(--muted); }
+  #status.big { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); font-size: 14px; padding: 12px 16px; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: auto 65vh; } aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<aside>
+  <div>
+    <h1>Visor · Elementos valorizados</h1>
+    <p class="sub">Modelo 100003-CNSY001-000-XX-MD-EE-000113 · CSII</p>
+  </div>
+
+  <div class="box rule">
+    <h2>Regla de valorizado</h2>
+    <div>Rojo si <code>CSII_PROTOCOLO</code> contiene <b>INT</b> y <code>CSII_LINK_CALIDAD</code> tiene valor.</div>
+    <div class="sub" id="fuente">Datos de Revit del 22/11/2026.</div>
+  </div>
+
+  <div class="box">
+    <h2>Leyenda</h2>
+    <div class="legend">
+      <span><i class="sw" style="background: var(--red)"></i>Valorizado</span>
+      <span><i class="sw" style="background: var(--gray)"></i>No valorizado</span>
+      <span><i class="sw" style="background: var(--sel)"></i>Seleccionado</span>
+    </div>
+  </div>
+
+  <div class="box" id="stats" hidden>
+    <h2>Resultado</h2>
+    <div class="stat"><span>Valorizados (rojo)</span><b id="sRed">0</b></div>
+    <div class="stat"><span>No valorizados</span><b id="sGray">0</b></div>
+    <div class="stat"><span>Avance (elementos con geometría)</span><b id="sPct">0</b></div>
+    <label class="check"><input type="checkbox" id="onlyRed"> Mostrar solo valorizados</label>
+    <label class="check"><input type="checkbox" id="xray" checked> No valorizados en transparencia</label>
+    <button class="btn" id="fit" type="button">Encuadrar valorizados</button>
+  </div>
+
+  <div class="box">
+    <h2>Buscar por ElementId</h2>
+    <form class="row" id="buscar"><input id="q" inputmode="numeric" placeholder="Ej. 72966255" aria-label="ElementId de Revit"><button class="btn" type="submit">Ir</button></form>
+    <div class="sub" id="qMsg"></div>
+  </div>
+
+  <div class="box" id="info">
+    <h2>Elemento seleccionado</h2>
+    <div class="sub" id="infoEmpty">Haz clic en un elemento del modelo.</div>
+    <dl id="infoDl" hidden></dl>
+  </div>
+</aside>
+
+<main>
+  <canvas id="c"></canvas>
+  <div id="status" class="big">Cargando modelo…</div>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString('es-PE');
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(50, 100, 30); scene.add(sun);
+
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function themeBg() { scene.background = new THREE.Color(css('--bg') || '#eef1f4'); }
+themeBg();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeBg);
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas.parentElement);
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+
+const matRed = new THREE.MeshLambertMaterial({ color: 0xd62828, side: THREE.DoubleSide, flatShading: true });
+const matGray = new THREE.MeshLambertMaterial({ color: 0x9aa5b1, side: THREE.DoubleSide, flatShading: true, transparent: true, opacity: 0.18, depthWrite: false });
+const matSel = new THREE.MeshLambertMaterial({ color: 0xf2b705, side: THREE.DoubleSide, flatShading: true, depthTest: false });
+const meshes = { red: null, gray: null };
+let H = null, selMesh = null, bbox = new THREE.Box3();
+const byTag = new Map(); // ElementId -> { k, i }
+
+function status(t, big = false) { const s = $('status'); s.hidden = !t; s.textContent = t || ''; s.classList.toggle('big', big); }
+
+// ---- Lectura del modelo precompilado (modelo.bin.gz) ----
+async function readModel(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} al descargar ${url}`);
+  let buf = new Uint8Array(await res.arrayBuffer());
+  if (buf[0] === 0x1f && buf[1] === 0x8b) { // gzip sin descomprimir por el servidor
+    buf = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  }
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (dv.getUint32(0, true) !== 0x4c415656) throw new Error('Formato de modelo no reconocido');
+  const hl = dv.getUint32(4, true);
+  const head = JSON.parse(new TextDecoder().decode(buf.subarray(8, 8 + hl)));
+  const base = 8 + hl;
+  return { head, bin: buf.buffer.slice(buf.byteOffset + base, buf.byteOffset + buf.byteLength) };
+}
+
+function build({ head, bin }) {
+  H = head;
+  const instG = new Uint32Array(bin, head.offG, head.nInst);
+  const instT = new Float32Array(bin, head.offT, head.nInst * 12);
+  const G = head.geoms.map(([nv, ni, wide, offV, offI, mx, my, mz, sx, sy, sz]) => ({
+    nv, ni, q: new Uint16Array(bin, offV, nv * 3), idx: wide ? new Uint32Array(bin, offI, ni) : new Uint16Array(bin, offI, ni), mn: [mx, my, mz], sc: [sx, sy, sz],
+  }));
+  // Tamaños por grupo (rojo / gris)
+  const size = { red: [0, 0], gray: [0, 0] };
+  for (const e of head.els) {
+    const s = size[e[4] ? 'red' : 'gray'];
+    for (let j = e[5]; j < e[5] + e[6]; j++) { const g = G[instG[j]]; s[0] += g.nv; s[1] += g.ni; }
+  }
+  for (const k of ['red', 'gray']) {
+    const pos = new Float32Array(size[k][0] * 3), idx = new Uint32Array(size[k][1]);
+    const els = [], triStart = [], vStart = [];
+    let pv = 0, pi = 0;
+    head.els.forEach((e, ei) => {
+      if ((e[4] ? 'red' : 'gray') !== k) return;
+      els.push(ei); triStart.push(pi / 3); vStart.push(pv);
+      for (let j = e[5]; j < e[5] + e[6]; j++) {
+        const g = G[instG[j]], t = instT.subarray(j * 12, j * 12 + 12), b0 = pv;
+        for (let v = 0; v < g.nv; v++) {
+          const x = g.mn[0] + g.q[v * 3] * g.sc[0], y = g.mn[1] + g.q[v * 3 + 1] * g.sc[1], z = g.mn[2] + g.q[v * 3 + 2] * g.sc[2];
+          pos[pv * 3] = t[0] * x + t[3] * y + t[6] * z + t[9];
+          pos[pv * 3 + 1] = t[1] * x + t[4] * y + t[7] * z + t[10];
+          pos[pv * 3 + 2] = t[2] * x + t[5] * y + t[8] * z + t[11];
+          pv++;
+        }
+        for (let i = 0; i < g.ni; i++) idx[pi++] = b0 + g.idx[i];
+      }
+      byTag.set(e[0], { k, i: els.length - 1 });
+    });
+    vStart.push(pv); triStart.push(pi / 3);
+    if (!pi) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeBoundingBox(); geo.computeBoundingSphere();
+    bbox.union(geo.boundingBox);
+    const mesh = new THREE.Mesh(geo, k === 'red' ? matRed : matGray);
+    mesh.userData = { els, triStart, vStart, red: k === 'red' };
+    if (k === 'gray') mesh.renderOrder = 1;
+    scene.add(mesh); meshes[k] = mesh;
+  }
+  const nr = meshes.red ? meshes.red.userData.els.length : 0, ng = meshes.gray ? meshes.gray.userData.els.length : 0;
+  $('sRed').textContent = fmt(nr); $('sGray').textContent = fmt(ng);
+  $('sPct').textContent = (100 * nr / Math.max(1, nr + ng)).toFixed(1) + ' %';
+  const d = new Date(head.creado);
+  $('fuente').textContent = `Datos de Revit del ${d.toLocaleDateString('es-PE')} · ${fmt(head.valorizadosLista)} elementos cumplen la regla en Revit; ${fmt(head.faltantes)} no tienen geometría en el IFC (ejes, etc.).`;
+  $('stats').hidden = false;
+  applyToggles(); fit();
+  status(`${fmt(nr + ng)} elementos · ${fmt(nr)} valorizados`);
+  window.__visor = { total: nr + ng, red: nr, gray: ng };
+}
+
+function frameBox(box, k = 0.6) {
+  const c = box.getCenter(new THREE.Vector3()), s = Math.max(box.getSize(new THREE.Vector3()).length(), 0.5);
+  controls.target.copy(c);
+  camera.position.copy(c).add(new THREE.Vector3(k, k * 0.75, k).multiplyScalar(s));
+  camera.near = s / 2000; camera.far = Math.max(s, bbox.getSize(new THREE.Vector3()).length()) * 20; camera.updateProjectionMatrix();
+}
+// Encuadra los valorizados (el modelo trae elementos sueltos muy alejados)
+function fit() { const box = meshes.red ? meshes.red.geometry.boundingBox : bbox; if (box && !box.isEmpty()) frameBox(box); }
+
+function applyToggles() {
+  if (meshes.gray) meshes.gray.visible = !$('onlyRed').checked;
+  const x = $('xray').checked;
+  matGray.transparent = x; matGray.opacity = x ? 0.18 : 1; matGray.depthWrite = !x; matGray.needsUpdate = true;
+}
+$('onlyRed').addEventListener('change', applyToggles);
+$('xray').addEventListener('change', applyToggles);
+$('fit').addEventListener('click', fit);
+
+// ---- Selección ----
+function select(k, i) {
+  if (selMesh) { scene.remove(selMesh); selMesh.geometry.dispose(); selMesh = null; }
+  const dl = $('infoDl');
+  if (k == null) { dl.hidden = true; $('infoEmpty').hidden = false; return null; }
+  const m = meshes[k], u = m.userData;
+  const v0 = u.vStart[i], v1 = u.vStart[i + 1], t0 = u.triStart[i], t1 = u.triStart[i + 1];
+  const pos = m.geometry.attributes.position.array.slice(v0 * 3, v1 * 3);
+  const src = m.geometry.index.array.subarray(t0 * 3, t1 * 3), idx = new Uint32Array(src.length);
+  for (let j = 0; j < src.length; j++) idx[j] = src[j] - v0;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeBoundingBox();
+  selMesh = new THREE.Mesh(geo, matSel); selMesh.renderOrder = 2; scene.add(selMesh);
+
+  const [tag, name, type, gid] = H.els[u.els[i]];
+  const rows = [['Estado', null], ['ElementId', tag || '—'], ['Nombre', name || '—'], ['Tipo IFC', type], ['GlobalId', gid || '—']];
+  dl.replaceChildren();
+  for (const [a, b] of rows) {
+    const dt = document.createElement('dt'); dt.textContent = a;
+    const dd = document.createElement('dd');
+    if (b === null) { const s = document.createElement('span'); s.className = 'pill'; s.style.background = u.red ? 'var(--red)' : 'var(--gray)'; s.textContent = u.red ? 'Valorizado' : 'No valorizado'; dd.append(s); }
+    else dd.textContent = b;
+    dl.append(dt, dd);
+  }
+  dl.hidden = false; $('infoEmpty').hidden = true;
+  return geo.boundingBox;
+}
+
+const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2(); let down = null;
+canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || !H) return;
+  const r = canvas.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  // Con transparencia activa se priorizan los valorizados
+  const all = [meshes.red, meshes.gray].filter((x) => x && x.visible);
+  const pref = all.filter((x) => !(x === meshes.gray && $('xray').checked && meshes.red));
+  const hit = ray.intersectObjects(pref, false)[0] || ray.intersectObjects(all, false)[0];
+  if (!hit) return select(null);
+  const u = hit.object.userData;
+  let lo = 0, hi = u.els.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (u.triStart[mid] <= hit.faceIndex) lo = mid; else hi = mid - 1; }
+  select(hit.object === meshes.red ? 'red' : 'gray', lo);
+});
+
+$('buscar').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = $('q').value.trim(), f = byTag.get(q);
+  if (!f) { $('qMsg').textContent = q ? `No hay un elemento con geometría y ElementId ${q}.` : ''; return; }
+  $('qMsg').textContent = '';
+  if (f.k === 'gray' && $('onlyRed').checked) { $('onlyRed').checked = false; applyToggles(); }
+  const box = select(f.k, f.i); if (box) frameBox(box, 1.5);
+});
+
+// ---- Arranque ----
+const src = new URLSearchParams(location.search).get('modelo') || 'modelo.bin.gz';
+readModel(src)
+  .then((m) => { status('Armando geometría…', true); return new Promise((r) => setTimeout(() => r(m), 30)); })
+  .then(build)
+  .catch((err) => { console.error(err); status('No se pudo cargar el modelo: ' + err.message + (location.protocol === 'file:' ? ' (abre la página desde GitHub Pages o un servidor web, no con doble clic)' : ''), true); });
+</script>
+</body>
+</html>
