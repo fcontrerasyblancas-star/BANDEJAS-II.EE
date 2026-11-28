@@ -3,95 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Visor Valorizados CSII</title>
+<title>Dashboard Valorización CSII</title>
 <style>
   :root {
-    --bg: #eef1f4; --panel: #ffffff; --fg: #1d2329; --muted: #5d6874; --line: #d5dbe1;
-    --red: #d62828; --gray: #9aa5b1; --sel: #f2b705; --accent: #1f5f8b;
+    color-scheme: light;
+    --bg: #f1f1ee; --surface: #fcfcfb; --fg: #0b0b0b; --fg2: #52514e; --muted: #6b6a66; --line: #dddcd6; --line2: #ecebe6;
+    --val: #d03b3b; --proc: #fab219; --pend: #b9b8b1; --nodata: #9d9c96;
+    --accent: #2a78d6; --hover: rgba(42, 120, 214, .08); --selrow: rgba(42, 120, 214, .14);
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --sOther: #8a8984;
     --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #15191d; --panel: #1f252b; --fg: #e7ecf0; --muted: #9aa6b2; --line: #2f3740; --gray: #6b7680; --accent: #6fb3e0; }
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #121211; --surface: #1a1a19; --fg: #f0efec; --fg2: #c3c2b7; --muted: #9b9a92; --line: #33332f; --line2: #262624;
+      --pend: #4d4c48; --nodata: #5e5d58; --accent: #3987e5; --hover: rgba(57, 135, 229, .12); --selrow: rgba(57, 135, 229, .22);
+      --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --sOther: #7a7973;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --fg: #f0efec; --fg2: #c3c2b7; --muted: #9b9a92; --line: #33332f; --line2: #262624;
+    --pend: #4d4c48; --nodata: #5e5d58; --accent: #3987e5; --hover: rgba(57, 135, 229, .12); --selrow: rgba(57, 135, 229, .22);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --sOther: #7a7973;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { height: 100%; margin: 0; }
-  body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font); display: grid; grid-template-columns: 320px 1fr; }
-  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
-  h1 { font-size: 17px; margin: 0; }
-  .sub { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
-  .box { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .box h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0; }
-  .rule code { background: color-mix(in srgb, var(--line) 60%, transparent); padding: 1px 4px; border-radius: 4px; font-size: 12px; }
-  .legend { display: flex; flex-direction: column; gap: 6px; }
-  .legend span { display: flex; align-items: center; gap: 8px; }
-  .sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
-  .stat { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
-  .stat b { font-size: 15px; }
-  label.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-  .btn { display: inline-flex; justify-content: center; align-items: center; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
-  .row { display: flex; gap: 6px; }
-  .row input { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; }
-  #info dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 13px; }
-  #info dt { color: var(--muted); }
-  #info dd { margin: 0; word-break: break-word; }
-  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; color: #fff; }
-  main { position: relative; min-width: 0; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font); }
+  .wrap { max-width: 1600px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { color: var(--muted); font-size: 12px; margin: 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+  .card > h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--fg2); margin: 0 0 10px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .card > h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); }
+
+  details.guide { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  details.guide summary { cursor: pointer; font-weight: 600; }
+  details.guide ol { margin: 8px 0 2px; padding-left: 20px; color: var(--fg2); }
+  details.guide li { margin: 2px 0; }
+
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+  .kpi .lbl { color: var(--fg2); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .kpi .num { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .kpi .pct { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .meter { height: 8px; border-radius: 4px; background: var(--line2); overflow: hidden; display: flex; gap: 2px; margin-top: 6px; }
+  .meter i { display: block; height: 100%; }
+
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .filters label { color: var(--fg2); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  select, input[type="search"], input[type="text"] { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+  input[type="search"] { width: 240px; }
+  .btn { font: inherit; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+  .btn:hover { background: var(--hover); }
+  .btn.primary { border-color: var(--accent); color: var(--accent); }
+  .chip { font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+  .chip[aria-pressed="false"] { color: var(--muted); }
+  .chip[aria-pressed="false"] .sw { opacity: .25; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 13px; padding: 4px 10px; border: 0; background: var(--surface); color: var(--fg2); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--selrow); color: var(--fg); font-weight: 600; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; display: inline-block; }
+  .active-filter { font-size: 12px; color: var(--fg2); }
+  .active-filter b { color: var(--fg); }
+
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; }
+  .viewer { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .viewer .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .stage { position: relative; height: 560px; }
   canvas { display: block; width: 100%; height: 100%; }
-  #status { position: absolute; left: 16px; bottom: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12px; color: var(--muted); }
-  #status.big { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); font-size: 14px; padding: 12px 16px; }
-  @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: auto 65vh; } aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+  #status { position: absolute; left: 12px; bottom: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 12px; color: var(--muted); }
+  #status.big { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); font-size: 14px; padding: 12px 16px; color: var(--fg2); }
+  .legend3d { position: absolute; right: 12px; top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; max-height: 70%; overflow: auto; }
+  .legend3d span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  .alc-list { display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; margin: 0 -6px; }
+  .alc-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 82px; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; border: 0; background: none; color: inherit; font: inherit; text-align: left; width: 100%; }
+  .alc-row:hover { background: var(--hover); }
+  .alc-row.on { background: var(--selrow); }
+  .alc-row .name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .alc-row .val { font-size: 12px; color: var(--fg2); text-align: right; font-variant-numeric: tabular-nums; }
+  .stack { height: 12px; display: flex; gap: 2px; border-radius: 4px; overflow: hidden; background: var(--line2); }
+  .stack i { display: block; height: 100%; min-width: 0; }
+
+  #info dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 13px; }
+  #info dt { color: var(--muted); white-space: nowrap; }
+  #info dd { margin: 0; word-break: break-word; }
+  #info a { color: var(--accent); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+
+  .tbl-wrap { max-height: 520px; overflow: auto; margin: 0 -14px -14px; border-top: 1px solid var(--line); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line2); white-space: nowrap; }
+  td.wrap { white-space: normal; min-width: 260px; }
+  th { position: sticky; top: 0; background: var(--surface); color: var(--fg2); font-weight: 600; font-size: 12px; cursor: pointer; user-select: none; z-index: 1; box-shadow: 0 1px 0 var(--line); }
+  th[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
+  th[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--hover); }
+  tbody tr.on { background: var(--selrow); }
+  td.prog { min-width: 170px; }
+  td.prog .p { display: grid; grid-template-columns: 1fr 44px; gap: 8px; align-items: center; }
+  td.prog .p span { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.grp td { background: var(--line2); font-weight: 600; cursor: default; }
+
+  #tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-width: 280px; }
+  #tip .t { font-weight: 600; margin-bottom: 4px; }
+  #tip div.r { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+
+  @media (max-width: 1100px) { .main { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .wrap { padding: 16px; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stage { height: 60vh; }
+    input[type="search"] { width: 100%; }
+    .filters > * { flex: 1 1 100%; }
+  }
 </style>
 </head>
 <body>
-<aside>
-  <div>
-    <h1>Visor · Elementos valorizados</h1>
-    <p class="sub">Modelo 100003-CNSY001-000-XX-MD-EE-000113 · CSII</p>
-  </div>
-
-  <div class="box rule">
-    <h2>Regla de valorizado</h2>
-    <div>Rojo si <code>CSII_PROTOCOLO</code> contiene <b>INT</b> y <code>CSII_LINK_CALIDAD</code> tiene valor.</div>
-    <div class="sub" id="fuente">Datos de Revit del 22/11/2026.</div>
-  </div>
-
-  <div class="box">
-    <h2>Leyenda</h2>
-    <div class="legend">
-      <span><i class="sw" style="background: var(--red)"></i>Valorizado</span>
-      <span><i class="sw" style="background: var(--gray)"></i>No valorizado</span>
-      <span><i class="sw" style="background: var(--sel)"></i>Seleccionado</span>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Dashboard de valorización · CSII</h1>
+      <p class="sub" id="meta">Modelo 100003-CNSY001-000-XX-MD-EE-000113</p>
     </div>
-  </div>
+    <button class="btn" id="csv" type="button">Descargar tabla (CSV)</button>
+  </header>
 
-  <div class="box" id="stats" hidden>
-    <h2>Resultado</h2>
-    <div class="stat"><span>Valorizados (rojo)</span><b id="sRed">0</b></div>
-    <div class="stat"><span>No valorizados</span><b id="sGray">0</b></div>
-    <div class="stat"><span>Avance (elementos con geometría)</span><b id="sPct">0</b></div>
-    <label class="check"><input type="checkbox" id="onlyRed"> Mostrar solo valorizados</label>
-    <label class="check"><input type="checkbox" id="xray" checked> No valorizados en transparencia</label>
-    <button class="btn" id="fit" type="button">Encuadrar valorizados</button>
-  </div>
+  <details class="guide" id="guide">
+    <summary>Guía rápida: cómo leer este dashboard</summary>
+    <ol>
+      <li><b>Estados:</b> <span class="sw" style="background:var(--val)"></span> <b>Valorizado</b> = CSII_PROTOCOLO contiene "INT" y CSII_LINK_CALIDAD tiene valor · <span class="sw" style="background:var(--proc)"></span> <b>En proceso</b> = tiene protocolo o link, pero no ambos · <span class="sw" style="background:var(--pend)"></span> <b>Pendiente</b> = sin protocolo ni link.</li>
+      <li><b>Filtra por alcance</b> con el desplegable o haciendo clic en una barra de "Avance por alcance".</li>
+      <li><b>Haz clic en una partida</b> de la tabla: los indicadores y el 3D muestran solo esa partida. Clic otra vez para quitarla.</li>
+      <li>En el 3D, usa los botones de estado para ver solo lo pendiente, lo valorizado, etc., y <b>"Color por"</b> para pintar por estado o por alcance.</li>
+      <li>Haz clic en un elemento del 3D para ver todos sus datos y abrir su link de calidad en ACC.</li>
+    </ol>
+  </details>
 
-  <div class="box">
-    <h2>Buscar por ElementId</h2>
-    <form class="row" id="buscar"><input id="q" inputmode="numeric" placeholder="Ej. 72966255" aria-label="ElementId de Revit"><button class="btn" type="submit">Ir</button></form>
-    <div class="sub" id="qMsg"></div>
-  </div>
+  <section class="kpis" aria-label="Indicadores">
+    <div class="kpi"><span class="lbl">Elementos</span><span class="num" id="kN">–</span><span class="pct" id="kNsub">&nbsp;</span></div>
+    <div class="kpi"><span class="lbl">Con protocolo</span><span class="num" id="kP">–</span><span class="pct" id="kPp">&nbsp;</span></div>
+    <div class="kpi"><span class="lbl">Con link de calidad</span><span class="num" id="kL">–</span><span class="pct" id="kLp">&nbsp;</span></div>
+    <div class="kpi"><span class="lbl"><i class="sw" style="background:var(--val)"></i>Valorizados</span><span class="num" id="kV">–</span><span class="pct" id="kVp">&nbsp;</span></div>
+    <div class="kpi"><span class="lbl">Avance</span><span class="num" id="kA">–</span>
+      <div class="meter" id="kAm" role="img" aria-label="Avance por estado"></div>
+      <span class="pct" id="kAp">&nbsp;</span></div>
+  </section>
 
-  <div class="box" id="info">
-    <h2>Elemento seleccionado</h2>
-    <div class="sub" id="infoEmpty">Haz clic en un elemento del modelo.</div>
-    <dl id="infoDl" hidden></dl>
-  </div>
-</aside>
+  <section class="card filters" aria-label="Filtros">
+    <label>Alcance <select id="fAlc"><option value="">Todos</option></select></label>
+    <label>Partida <select id="fPart" style="width:440px;max-width:100%"><option value="">Todas las partidas</option></select></label>
+    <span class="active-filter" id="fPartida" hidden></span>
+    <button class="btn" id="clear" type="button">Limpiar filtros</button>
+  </section>
 
-<main>
-  <canvas id="c"></canvas>
-  <div id="status" class="big">Cargando modelo…</div>
-</main>
+  <section class="main">
+    <div class="card viewer">
+      <div class="bar">
+        <span class="sub">Mostrar en 3D:</span>
+        <span id="stChips"></span>
+        <span class="sub">Color por:</span>
+        <span class="seg" id="colorMode"><button type="button" data-m="estado" aria-pressed="true">Estado</button><button type="button" data-m="alcance" aria-pressed="false">Alcance</button></span>
+        <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ctx" checked> Resto en transparencia</label>
+        <button class="btn primary" id="fit" type="button">Encuadrar selección</button>
+        <form id="byId" style="display:flex;gap:6px"><input type="text" id="qId" inputmode="numeric" placeholder="ElementId" aria-label="Buscar por ElementId" style="width:110px"><button class="btn" type="submit">Ir</button></form>
+      </div>
+      <div class="stage">
+        <canvas id="c"></canvas>
+        <div class="legend3d" id="legend3d"></div>
+        <div id="status" class="big">Cargando modelo y datos…</div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Avance por alcance <small>clic para filtrar</small></h2>
+        <div class="alc-list" id="alcList"></div>
+      </div>
+      <div class="card" id="info">
+        <h2>Elemento seleccionado</h2>
+        <p class="sub" id="infoEmpty">Haz clic en un elemento del 3D.</p>
+        <dl id="infoDl" hidden></dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Estado por partida <small id="tblCount"></small></h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+  <p class="note" id="foot"></p>
+</div>
+<div id="tip" hidden></div>
 
 <script type="importmap">
 { "imports": {
@@ -105,6 +220,206 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString('es-PE');
+const pct = (a, b) => (b ? (100 * a / b) : 0);
+const pctTxt = (a, b) => pct(a, b).toFixed(1) + ' %';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+const ST = ['val', 'proc', 'pend'];
+const ST_LABEL = { val: 'Valorizado', proc: 'En proceso', pend: 'Pendiente' };
+const SIN_ALC = '(sin alcance)';
+
+// ---------------- Datos ----------------
+let D = null;          // datos.json
+let R = [];            // filas procesadas
+let P = new Map();     // partidas
+let alcOrder = [];     // alcances por cantidad
+const F = { alc: '', q: '', partida: null, st3d: new Set(ST) };
+let colorMode = 'estado';
+
+// Alcance unificado: solo las letras base (CT. / CT1. / CT1 -> CT, MM.SC / MM11 -> MM, EC.59 / EC36 -> EC).
+// "N.A" se mantiene; valores sin letras (p. ej. "|") cuentan como sin alcance.
+function normAlc(v) {
+  const s = String(v || '').trim().toUpperCase();
+  if (!s) return SIN_ALC;
+  if (s.replace(/[.\s]/g, '') === 'NA') return 'N.A';
+  const m = s.match(/^[A-Z]+/);
+  return m ? m[0] : SIN_ALC;
+}
+
+function prepData(d) {
+  D = d;
+  const c = d.campos, ix = Object.fromEntries(c.map((k, i) => [k, i + 1]));
+  const get = (f, k) => d.dic[k][f[ix[k]]];
+  R = d.filas.map((f) => {
+    const prot = get(f, 'prot'), link = get(f, 'link');
+    const val = prot.includes('INT') && !!link;
+    const st = val ? 'val' : (prot || link) ? 'proc' : 'pend';
+    const alcRaw = get(f, 'alc'), alc = normAlc(alcRaw);
+    const cod = get(f, 'cod') || '(sin código)', nom = get(f, 'nom') || '(sin nombre)';
+    return { id: String(f[0]), f, st, alc, alcRaw, cod, nom, hasProt: !!prot, hasLink: !!link, key: alc + '\u0001' + cod + '\u0001' + nom, txt: norm(cod + ' ' + nom), get: (k) => get(f, k) };
+  });
+  const cnt = new Map();
+  for (const r of R) cnt.set(r.alc, (cnt.get(r.alc) || 0) + 1);
+  alcOrder = [...cnt.entries()].sort((a, b) => (a[0] === SIN_ALC) - (b[0] === SIN_ALC) || b[1] - a[1]).map((x) => x[0]);
+  const sel = $('fAlc');
+  for (const a of alcOrder) { const o = document.createElement('option'); o.value = a; o.textContent = `${a} (${fmt(cnt.get(a))})`; sel.append(o); }
+}
+
+// Color por alcance: 7 alcances principales con color propio, el resto "Otros"
+const ALC_SLOTS = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7'];
+function alcColorVar(a) {
+  if (a === SIN_ALC) return '--nodata';
+  const i = alcOrder.filter((x) => x !== SIN_ALC).indexOf(a);
+  return i >= 0 && i < ALC_SLOTS.length ? ALC_SLOTS[i] : '--sOther';
+}
+
+const rowPass = (r, ignorePartida = false) =>
+  (!F.alc || r.alc === F.alc) && (!F.q || r.txt.includes(F.q)) && (ignorePartida || !F.partida || r.key === F.partida);
+
+function agg(rows) {
+  const a = { n: 0, prot: 0, link: 0, val: 0, proc: 0, pend: 0 };
+  for (const r of rows) { a.n++; if (r.hasProt) a.prot++; if (r.hasLink) a.link++; a[r.st]++; }
+  return a;
+}
+const stackHtml = (a) => ST.map((s) => `<i style="width:${pct(a[s], a.n)}%;background:var(--${s})"></i>`).join('');
+
+// ---------------- Render de paneles ----------------
+function renderKpis() {
+  const a = agg(R.filter((r) => rowPass(r)));
+  $('kN').textContent = fmt(a.n);
+  $('kNsub').textContent = F.partida ? 'de la partida seleccionada' : (F.alc || F.q) ? 'con el filtro actual' : 'con parámetros CSII';
+  $('kP').textContent = fmt(a.prot); $('kPp').textContent = pctTxt(a.prot, a.n) + ' del total';
+  $('kL').textContent = fmt(a.link); $('kLp').textContent = pctTxt(a.link, a.n) + ' del total';
+  $('kV').textContent = fmt(a.val); $('kVp').textContent = pctTxt(a.val, a.n) + ' del total';
+  $('kA').textContent = pctTxt(a.val, a.n);
+  $('kAm').innerHTML = stackHtml(a);
+  $('kAm').setAttribute('aria-label', `Valorizado ${pctTxt(a.val, a.n)}, en proceso ${pctTxt(a.proc, a.n)}, pendiente ${pctTxt(a.pend, a.n)}`);
+  $('kAp').textContent = `${fmt(a.proc)} en proceso · ${fmt(a.pend)} pendientes`;
+}
+
+function renderAlc() {
+  const groups = new Map(alcOrder.map((a) => [a, []]));
+  for (const r of R) if ((!F.q || r.txt.includes(F.q))) groups.get(r.alc).push(r);
+  const box = $('alcList'); box.replaceChildren();
+  for (const [alc, rows] of groups) {
+    if (!rows.length) continue;
+    const a = agg(rows);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'alc-row' + (F.alc === alc ? ' on' : '');
+    b.innerHTML = `<span class="name">${esc(alc)}</span><span class="stack">${stackHtml(a)}</span><span class="val">${pctTxt(a.val, a.n)} · ${fmt(a.n)}</span>`;
+    b.setAttribute('aria-pressed', F.alc === alc);
+    b.addEventListener('click', () => { setAlc(F.alc === alc ? '' : alc); });
+    b.addEventListener('mousemove', (e) => tip(e, alc, a));
+    b.addEventListener('mouseleave', hideTip);
+    box.append(b);
+  }
+}
+
+const COLS = [
+  ['alc', 'Alcance'], ['cod', 'Código'], ['nom', 'Partida'], ['und', 'Und.'],
+  ['n', 'Elem.', 1], ['prot', 'Con protocolo', 1], ['link', 'Con link', 1], ['val', 'Valorizados', 1], ['pend', 'Pendientes', 1], ['av', 'Avance'],
+];
+let sort = { k: 'alc', dir: 1 };
+function partidasFiltradas() {
+  P = new Map();
+  for (const r of R) {
+    if (!rowPass(r, true)) continue;
+    let p = P.get(r.key);
+    if (!p) { p = { key: r.key, alc: r.alc, cod: r.cod, nom: r.nom, und: r.get('und'), rows: [] }; P.set(r.key, p); }
+    p.rows.push(r);
+  }
+  const list = [...P.values()].map((p) => Object.assign(p, agg(p.rows), { av: pct(agg(p.rows).val, p.rows.length) }));
+  const k = sort.k, d = sort.dir;
+  // Los "(sin …)" van al final
+  const cmpTxt = (x, y) => (String(x).startsWith('(sin') - String(y).startsWith('(sin')) || String(x).localeCompare(String(y), 'es', { numeric: true });
+  list.sort((x, y) => {
+    let c = typeof x[k] === 'number' ? (x[k] - y[k]) : cmpTxt(x[k], y[k]);
+    if (!c && k !== 'alc') c = cmpTxt(x.alc, y.alc);
+    if (!c) c = cmpTxt(x.cod, y.cod);
+    return c * (k === 'alc' || k === 'cod' ? d : d);
+  });
+  return list;
+}
+function renderTable() {
+  const tr = $('thead'); tr.replaceChildren();
+  for (const [k, lbl, num] of COLS) {
+    const th = document.createElement('th'); th.textContent = lbl; if (num || k === 'av') th.className = 'n';
+    if (sort.k === k) th.setAttribute('aria-sort', sort.dir > 0 ? 'ascending' : 'descending');
+    th.addEventListener('click', () => { sort = { k, dir: sort.k === k ? -sort.dir : (num || k === 'av' ? -1 : 1) }; renderTable(); });
+    tr.append(th);
+  }
+  const list = partidasFiltradas();
+  let html = '', lastAlc = null;
+  const grouped = sort.k === 'alc';
+  for (const p of list) {
+    if (grouped && p.alc !== lastAlc) {
+      const a = agg(list.filter((x) => x.alc === p.alc).flatMap((x) => x.rows));
+      html += `<tr class="grp"><td colspan="4">${esc(p.alc)}</td><td class="n">${fmt(a.n)}</td><td class="n">${fmt(a.prot)}</td><td class="n">${fmt(a.link)}</td><td class="n">${fmt(a.val)}</td><td class="n">${fmt(a.pend)}</td><td class="n">${pctTxt(a.val, a.n)}</td></tr>`;
+      lastAlc = p.alc;
+    }
+    html += `<tr data-k="${esc(p.key)}" class="${F.partida === p.key ? 'on' : ''}"><td>${esc(p.alc)}</td><td>${esc(p.cod)}</td><td class="wrap">${esc(p.nom)}</td><td>${esc(p.und)}</td>` +
+      `<td class="n">${fmt(p.n)}</td><td class="n">${fmt(p.prot)}</td><td class="n">${fmt(p.link)}</td><td class="n">${fmt(p.val)}</td><td class="n">${fmt(p.pend)}</td>` +
+      `<td class="prog"><div class="p"><span class="stack">${stackHtml(p)}</span><span>${p.av.toFixed(0)} %</span></div></td></tr>`;
+  }
+  $('tbody').innerHTML = html || '<tr><td colspan="10" class="sub">Ninguna partida coincide con el filtro.</td></tr>';
+  $('tblCount').textContent = `${fmt(list.length)} partidas`;
+}
+$('tbody').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-k]'); if (!tr) return;
+  const k = tr.dataset.k; F.partida = F.partida === k ? null : k;
+  refresh(true);
+});
+$('tbody').addEventListener('mousemove', (e) => {
+  const tr = e.target.closest('tr[data-k]'); if (!tr) return hideTip();
+  const p = P.get(tr.dataset.k); if (p) tip(e, `${p.cod} · ${p.nom}`, p);
+});
+$('tbody').addEventListener('mouseleave', hideTip);
+
+function tip(e, title, a) {
+  const t = $('tip');
+  t.innerHTML = `<div class="t">${esc(title)}</div>` + ST.map((s) => `<div class="r"><i class="sw" style="background:var(--${s})"></i>${ST_LABEL[s]}: <b>${fmt(a[s])}</b> (${pctTxt(a[s], a.n)})</div>`).join('') + `<div class="r">Total: <b>${fmt(a.n)}</b></div>`;
+  t.hidden = false;
+  const w = t.offsetWidth, h = t.offsetHeight;
+  t.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + 'px';
+  t.style.top = Math.min(e.clientY + 14, innerHeight - h - 8) + 'px';
+}
+function hideTip() { $('tip').hidden = true; }
+
+function renderFilterLabel() {
+  const el = $('fPartida');
+  if (!F.partida) { el.hidden = true; return; }
+  const [alc, cod, nom] = F.partida.split('\u0001');
+  el.innerHTML = `Partida: <b>${esc(cod)}</b> ${esc(nom)} <span class="sub">(${esc(alc)})</span>`;
+  el.hidden = false;
+}
+
+function setAlc(a) { F.alc = a; $('fAlc').value = a; if (F.partida && !F.partida.startsWith(a + '\u0001') && a) F.partida = null; refresh(true); }
+$('fAlc').addEventListener('change', (e) => setAlc(e.target.value));
+$('fPart').addEventListener('change', (e) => { F.partida = e.target.value || null; refresh(true); });
+$('clear').addEventListener('click', () => { F.alc = ''; F.q = ''; F.partida = null; F.st3d = new Set(ST); $('fAlc').value = ''; renderChips(); refresh(true); });
+
+// Desplegable de partidas: solo las del alcance elegido, ordenadas por alcance y código
+function renderPartSelect() {
+  const seen = new Map();
+  for (const r of R) if ((!F.alc || r.alc === F.alc) && !seen.has(r.key)) seen.set(r.key, r);
+  const cmp = (x, y) => (String(x).startsWith('(sin') - String(y).startsWith('(sin')) || String(x).localeCompare(String(y), 'es', { numeric: true });
+  const list = [...seen.values()].sort((a, b) => cmp(a.alc, b.alc) || cmp(a.cod, b.cod) || cmp(a.nom, b.nom));
+  const sel = $('fPart');
+  const short = (s) => (s.length > 70 ? s.slice(0, 68) + '…' : s);
+  sel.innerHTML = `<option value="">Todas las partidas (${fmt(list.length)})</option>` +
+    list.map((r) => `<option value="${esc(r.key)}" title="${esc(r.cod + ' · ' + r.nom)}">${esc((F.alc ? '' : r.alc + ' · ') + r.cod + ' · ' + short(r.nom))}</option>`).join('');
+  if (F.partida && !seen.has(F.partida)) F.partida = null;
+  sel.value = F.partida || '';
+}
+
+function refresh(frame) {
+  renderPartSelect(); renderKpis(); renderAlc(); renderTable(); renderFilterLabel();
+  if (G) { applyColors(); apply3d(); if (frame) fitFocus(); }
+}
+
+// ---------------- 3D ----------------
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -113,182 +428,298 @@ const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.1));
-const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(50, 100, 30); scene.add(sun);
-
-const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-function themeBg() { scene.background = new THREE.Color(css('--bg') || '#eef1f4'); }
-themeBg();
+const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(50, 100, 30); scene.add(sun);
+function themeBg() { scene.background = new THREE.Color(css('--surface') || '#fcfcfb'); if (G) { applyColors(); renderLegend(); } redraw(); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeBg);
-
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
 }
-new ResizeObserver(resize).observe(canvas.parentElement);
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+new ResizeObserver(() => { resize(); redraw(); }).observe(canvas.parentElement);
+// Dibuja solo cuando algo cambia (cámara, filtros, colores). Redibujar millones de
+// triángulos 60 veces por segundo sin necesidad satura la tarjeta gráfica.
+let dirty = true;
+function redraw() { dirty = true; }
+controls.addEventListener('change', redraw);
+renderer.setAnimationLoop(() => {
+  controls.update();
+  if (!dirty) return;
+  dirty = false;
+  renderer.render(scene, camera);
+});
 
-const matRed = new THREE.MeshLambertMaterial({ color: 0xd62828, side: THREE.DoubleSide, flatShading: true });
-const matGray = new THREE.MeshLambertMaterial({ color: 0x9aa5b1, side: THREE.DoubleSide, flatShading: true, transparent: true, opacity: 0.18, depthWrite: false });
-const matSel = new THREE.MeshLambertMaterial({ color: 0xf2b705, side: THREE.DoubleSide, flatShading: true, depthTest: false });
-const meshes = { red: null, gray: null };
-let H = null, selMesh = null, bbox = new THREE.Box3();
-const byTag = new Map(); // ElementId -> { k, i }
+const matFocus = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true });
+const matCtx = new THREE.MeshLambertMaterial({ color: 0x9d9c96, side: THREE.DoubleSide, flatShading: true, transparent: true, opacity: 0.12, depthWrite: false });
+const matSel = new THREE.LineBasicMaterial({ color: 0x111111, depthTest: false });
+let G = null; // geometría combinada + tablas por elemento
+let meshFocus = null, meshCtx = null, selLines = null, selEl = -1;
 
-function status(t, big = false) { const s = $('status'); s.hidden = !t; s.textContent = t || ''; s.classList.toggle('big', big); }
-
-// ---- Lectura del modelo precompilado (modelo.bin.gz) ----
-async function readModel(url) {
+async function fetchModel(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} al descargar ${url}`);
   let buf = new Uint8Array(await res.arrayBuffer());
-  if (buf[0] === 0x1f && buf[1] === 0x8b) { // gzip sin descomprimir por el servidor
-    buf = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  }
+  if (buf[0] === 0x1f && buf[1] === 0x8b) buf = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   if (dv.getUint32(0, true) !== 0x4c415656) throw new Error('Formato de modelo no reconocido');
   const hl = dv.getUint32(4, true);
   const head = JSON.parse(new TextDecoder().decode(buf.subarray(8, 8 + hl)));
-  const base = 8 + hl;
-  return { head, bin: buf.buffer.slice(buf.byteOffset + base, buf.byteOffset + buf.byteLength) };
+  return { head, bin: buf.buffer.slice(buf.byteOffset + 8 + hl, buf.byteOffset + buf.byteLength) };
 }
 
-function build({ head, bin }) {
-  H = head;
+function buildGeometry({ head, bin }) {
   const instG = new Uint32Array(bin, head.offG, head.nInst);
   const instT = new Float32Array(bin, head.offT, head.nInst * 12);
-  const G = head.geoms.map(([nv, ni, wide, offV, offI, mx, my, mz, sx, sy, sz]) => ({
-    nv, ni, q: new Uint16Array(bin, offV, nv * 3), idx: wide ? new Uint32Array(bin, offI, ni) : new Uint16Array(bin, offI, ni), mn: [mx, my, mz], sc: [sx, sy, sz],
-  }));
-  // Tamaños por grupo (rojo / gris)
-  const size = { red: [0, 0], gray: [0, 0] };
-  for (const e of head.els) {
-    const s = size[e[4] ? 'red' : 'gray'];
-    for (let j = e[5]; j < e[5] + e[6]; j++) { const g = G[instG[j]]; s[0] += g.nv; s[1] += g.ni; }
-  }
-  for (const k of ['red', 'gray']) {
-    const pos = new Float32Array(size[k][0] * 3), idx = new Uint32Array(size[k][1]);
-    const els = [], triStart = [], vStart = [];
-    let pv = 0, pi = 0;
-    head.els.forEach((e, ei) => {
-      if ((e[4] ? 'red' : 'gray') !== k) return;
-      els.push(ei); triStart.push(pi / 3); vStart.push(pv);
-      for (let j = e[5]; j < e[5] + e[6]; j++) {
-        const g = G[instG[j]], t = instT.subarray(j * 12, j * 12 + 12), b0 = pv;
-        for (let v = 0; v < g.nv; v++) {
-          const x = g.mn[0] + g.q[v * 3] * g.sc[0], y = g.mn[1] + g.q[v * 3 + 1] * g.sc[1], z = g.mn[2] + g.q[v * 3 + 2] * g.sc[2];
-          pos[pv * 3] = t[0] * x + t[3] * y + t[6] * z + t[9];
-          pos[pv * 3 + 1] = t[1] * x + t[4] * y + t[7] * z + t[10];
-          pos[pv * 3 + 2] = t[2] * x + t[5] * y + t[8] * z + t[11];
-          pv++;
-        }
-        for (let i = 0; i < g.ni; i++) idx[pi++] = b0 + g.idx[i];
+  const GM = head.geoms.map(([nv, ni, wide, offV, offI, mx, my, mz, sx, sy, sz]) => ({ nv, ni, q: new Uint16Array(bin, offV, nv * 3), idx: wide ? new Uint32Array(bin, offI, ni) : new Uint16Array(bin, offI, ni), mn: [mx, my, mz], sc: [sx, sy, sz] }));
+  const n = head.els.length;
+  let NV = 0, NI = 0;
+  for (const e of head.els) for (let j = e[5]; j < e[5] + e[6]; j++) { NV += GM[instG[j]].nv; NI += GM[instG[j]].ni; }
+  const pos = new Float32Array(NV * 3), col = new Uint8Array(NV * 3), idx = new Uint32Array(NI);
+  const vS = new Uint32Array(n + 1), tS = new Uint32Array(n + 1), box = new Float32Array(n * 6);
+  const byRow = new Int32Array(n).fill(-1);
+  const rowById = new Map(R.map((r, i) => [r.id, i]));
+  let pv = 0, pi = 0;
+  head.els.forEach((e, ei) => {
+    vS[ei] = pv; tS[ei] = pi / 3;
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let j = e[5]; j < e[5] + e[6]; j++) {
+      const g = GM[instG[j]], t = instT.subarray(j * 12, j * 12 + 12), b0 = pv;
+      for (let v = 0; v < g.nv; v++) {
+        const x = g.mn[0] + g.q[v * 3] * g.sc[0], y = g.mn[1] + g.q[v * 3 + 1] * g.sc[1], z = g.mn[2] + g.q[v * 3 + 2] * g.sc[2];
+        const X = t[0] * x + t[3] * y + t[6] * z + t[9], Y = t[1] * x + t[4] * y + t[7] * z + t[10], Z = t[2] * x + t[5] * y + t[8] * z + t[11];
+        pos[pv * 3] = X; pos[pv * 3 + 1] = Y; pos[pv * 3 + 2] = Z; pv++;
+        if (X < x0) x0 = X; if (Y < y0) y0 = Y; if (Z < z0) z0 = Z; if (X > x1) x1 = X; if (Y > y1) y1 = Y; if (Z > z1) z1 = Z;
       }
-      byTag.set(e[0], { k, i: els.length - 1 });
-    });
-    vStart.push(pv); triStart.push(pi / 3);
-    if (!pi) continue;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setIndex(new THREE.BufferAttribute(idx, 1));
-    geo.computeBoundingBox(); geo.computeBoundingSphere();
-    bbox.union(geo.boundingBox);
-    const mesh = new THREE.Mesh(geo, k === 'red' ? matRed : matGray);
-    mesh.userData = { els, triStart, vStart, red: k === 'red' };
-    if (k === 'gray') mesh.renderOrder = 1;
-    scene.add(mesh); meshes[k] = mesh;
-  }
-  const nr = meshes.red ? meshes.red.userData.els.length : 0, ng = meshes.gray ? meshes.gray.userData.els.length : 0;
-  $('sRed').textContent = fmt(nr); $('sGray').textContent = fmt(ng);
-  $('sPct').textContent = (100 * nr / Math.max(1, nr + ng)).toFixed(1) + ' %';
-  const d = new Date(head.creado);
-  $('fuente').textContent = `Datos de Revit del ${d.toLocaleDateString('es-PE')} · ${fmt(head.valorizadosLista)} elementos cumplen la regla en Revit; ${fmt(head.faltantes)} no tienen geometría en el IFC (ejes, etc.).`;
-  $('stats').hidden = false;
-  applyToggles(); fit();
-  status(`${fmt(nr + ng)} elementos · ${fmt(nr)} valorizados`);
-  window.__visor = { total: nr + ng, red: nr, gray: ng };
+      for (let i = 0; i < g.ni; i++) idx[pi++] = b0 + g.idx[i];
+    }
+    box.set([x0, y0, z0, x1, y1, z1], ei * 6);
+    const ri = rowById.get(e[0]); if (ri !== undefined) byRow[ei] = ri;
+  });
+  vS[n] = pv; tS[n] = pi / 3;
+  const aPos = new THREE.BufferAttribute(pos, 3), aCol = new THREE.BufferAttribute(col, 3, true);
+  aCol.setUsage(THREE.DynamicDrawUsage);
+  G = { head, n, pos, col, idx, vS, tS, box, byRow, aPos, aCol, focus: new Uint8Array(n) };
+  const mk = (mat) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', aPos); g.setAttribute('color', aCol); g.setIndex(new THREE.BufferAttribute(new Uint32Array(0), 1)); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; scene.add(m); return m; };
+  meshCtx = mk(matCtx); meshCtx.renderOrder = 1;
+  meshFocus = mk(matFocus);
+  const matched = byRow.reduce((s, v) => s + (v >= 0 ? 1 : 0), 0);
+  return matched;
 }
 
-function frameBox(box, k = 0.6) {
-  const c = box.getCenter(new THREE.Vector3()), s = Math.max(box.getSize(new THREE.Vector3()).length(), 0.5);
+const tmpC = new THREE.Color();
+function elColor(ei) {
+  const ri = G.byRow[ei];
+  if (ri < 0) return css('--nodata');
+  const r = R[ri];
+  return colorMode === 'estado' ? css('--' + r.st) : css(alcColorVar(r.alc));
+}
+function applyColors() {
+  const cache = new Map();
+  for (let ei = 0; ei < G.n; ei++) {
+    const hex = elColor(ei);
+    let c = cache.get(hex);
+    if (!c) { tmpC.set(hex); c = [Math.round(tmpC.r * 255), Math.round(tmpC.g * 255), Math.round(tmpC.b * 255)]; cache.set(hex, c); }
+    for (let v = G.vS[ei]; v < G.vS[ei + 1]; v++) { G.col[v * 3] = c[0]; G.col[v * 3 + 1] = c[1]; G.col[v * 3 + 2] = c[2]; }
+  }
+  G.aCol.needsUpdate = true;
+  matCtx.color.set(css('--nodata'));
+  matSel.color.set(css('--fg'));
+  redraw();
+}
+
+function apply3d() {
+  let nf = 0, nc = 0;
+  for (let ei = 0; ei < G.n; ei++) {
+    const ri = G.byRow[ei];
+    const on = ri >= 0 && rowPass(R[ri]) && F.st3d.has(R[ri].st);
+    G.focus[ei] = on ? 1 : 0;
+    const t = G.tS[ei + 1] - G.tS[ei];
+    if (on) nf += t; else nc += t;
+  }
+  const fI = new Uint32Array(nf * 3), cI = new Uint32Array(nc * 3);
+  let a = 0, b = 0;
+  for (let ei = 0; ei < G.n; ei++) {
+    const s = G.idx.subarray(G.tS[ei] * 3, G.tS[ei + 1] * 3);
+    if (G.focus[ei]) { fI.set(s, a); a += s.length; } else { cI.set(s, b); b += s.length; }
+  }
+  meshFocus.geometry.setIndex(new THREE.BufferAttribute(fI, 1));
+  meshCtx.geometry.setIndex(new THREE.BufferAttribute(cI, 1));
+  meshCtx.visible = $('ctx').checked;
+  redraw();
+  const nEl = G.focus.reduce((s, v) => s + v, 0);
+  status(`${fmt(nEl)} de ${fmt(G.n)} elementos 3D en la selección`);
+  renderLegend();
+}
+
+function renderLegend() {
+  const L = $('legend3d');
+  let items;
+  if (colorMode === 'estado') items = ST.map((s) => [`--${s}`, ST_LABEL[s]]);
+  else {
+    const main = alcOrder.filter((a) => a !== SIN_ALC).slice(0, ALC_SLOTS.length);
+    items = main.map((a) => [alcColorVar(a), a]);
+    if (alcOrder.filter((a) => a !== SIN_ALC).length > ALC_SLOTS.length) items.push(['--sOther', 'Otros alcances']);
+    items.push(['--nodata', SIN_ALC]);
+  }
+  L.innerHTML = items.map(([v, t]) => `<span><i class="sw" style="background:var(${v})"></i>${esc(t)}</span>`).join('');
+}
+
+function renderChips() {
+  const box = $('stChips'); box.replaceChildren();
+  for (const s of ST) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', F.st3d.has(s));
+    b.innerHTML = `<i class="sw" style="background:var(--${s})"></i>${ST_LABEL[s]}`;
+    b.addEventListener('click', () => { F.st3d.has(s) ? F.st3d.delete(s) : F.st3d.add(s); b.setAttribute('aria-pressed', F.st3d.has(s)); if (G) apply3d(); });
+    box.append(b);
+  }
+}
+renderChips();
+$('colorMode').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  colorMode = b.dataset.m;
+  for (const x of $('colorMode').children) x.setAttribute('aria-pressed', x === b);
+  if (G) { applyColors(); renderLegend(); }
+});
+$('ctx').addEventListener('change', () => { if (meshCtx) meshCtx.visible = $('ctx').checked; redraw(); });
+
+// Encuadre robusto: descarta el 2 % de elementos más alejados (hay piezas sueltas lejos del edificio)
+function fitFocus() {
+  const ids = []; for (let ei = 0; ei < G.n; ei++) if (G.focus[ei] && G.tS[ei + 1] > G.tS[ei]) ids.push(ei);
+  if (!ids.length) return;
+  const box = new THREE.Box3();
+  if (ids.length < 20) { for (const ei of ids) box.union(elBox(ei)); }
+  else {
+    const q = (arr, p) => arr.sort((a, b) => a - b)[Math.floor(p * (arr.length - 1))];
+    const ax = [[], [], []];
+    for (const ei of ids) for (let k = 0; k < 3; k++) ax[k].push((G.box[ei * 6 + k] + G.box[ei * 6 + 3 + k]) / 2);
+    box.min.set(q(ax[0], .02), q(ax[1], .02), q(ax[2], .02)); box.max.set(q(ax[0], .98), q(ax[1], .98), q(ax[2], .98));
+    box.expandByScalar(1);
+  }
+  frameBox(box);
+}
+function elBox(ei) { const b = G.box; return new THREE.Box3(new THREE.Vector3(b[ei * 6], b[ei * 6 + 1], b[ei * 6 + 2]), new THREE.Vector3(b[ei * 6 + 3], b[ei * 6 + 4], b[ei * 6 + 5])); }
+function frameBox(box, k = 0.65) {
+  const c = box.getCenter(new THREE.Vector3()), s = Math.max(box.getSize(new THREE.Vector3()).length(), 6);
   controls.target.copy(c);
   camera.position.copy(c).add(new THREE.Vector3(k, k * 0.75, k).multiplyScalar(s));
-  camera.near = s / 2000; camera.far = Math.max(s, bbox.getSize(new THREE.Vector3()).length()) * 20; camera.updateProjectionMatrix();
+  camera.near = s / 3000; camera.far = s * 200; camera.updateProjectionMatrix();
+  controls.update(); redraw();
 }
-// Encuadra los valorizados (el modelo trae elementos sueltos muy alejados)
-function fit() { const box = meshes.red ? meshes.red.geometry.boundingBox : bbox; if (box && !box.isEmpty()) frameBox(box); }
+$('fit').addEventListener('click', () => G && fitFocus());
 
-function applyToggles() {
-  if (meshes.gray) meshes.gray.visible = !$('onlyRed').checked;
-  const x = $('xray').checked;
-  matGray.transparent = x; matGray.opacity = x ? 0.18 : 1; matGray.depthWrite = !x; matGray.needsUpdate = true;
-}
-$('onlyRed').addEventListener('change', applyToggles);
-$('xray').addEventListener('change', applyToggles);
-$('fit').addEventListener('click', fit);
-
-// ---- Selección ----
-function select(k, i) {
-  if (selMesh) { scene.remove(selMesh); selMesh.geometry.dispose(); selMesh = null; }
-  const dl = $('infoDl');
-  if (k == null) { dl.hidden = true; $('infoEmpty').hidden = false; return null; }
-  const m = meshes[k], u = m.userData;
-  const v0 = u.vStart[i], v1 = u.vStart[i + 1], t0 = u.triStart[i], t1 = u.triStart[i + 1];
-  const pos = m.geometry.attributes.position.array.slice(v0 * 3, v1 * 3);
-  const src = m.geometry.index.array.subarray(t0 * 3, t1 * 3), idx = new Uint32Array(src.length);
-  for (let j = 0; j < src.length; j++) idx[j] = src[j] - v0;
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  geo.computeBoundingBox();
-  selMesh = new THREE.Mesh(geo, matSel); selMesh.renderOrder = 2; scene.add(selMesh);
-
-  const [tag, name, type, gid] = H.els[u.els[i]];
-  const rows = [['Estado', null], ['ElementId', tag || '—'], ['Nombre', name || '—'], ['Tipo IFC', type], ['GlobalId', gid || '—']];
-  dl.replaceChildren();
-  for (const [a, b] of rows) {
-    const dt = document.createElement('dt'); dt.textContent = a;
-    const dd = document.createElement('dd');
-    if (b === null) { const s = document.createElement('span'); s.className = 'pill'; s.style.background = u.red ? 'var(--red)' : 'var(--gray)'; s.textContent = u.red ? 'Valorizado' : 'No valorizado'; dd.append(s); }
-    else dd.textContent = b;
-    dl.append(dt, dd);
-  }
-  dl.hidden = false; $('infoEmpty').hidden = true;
-  return geo.boundingBox;
-}
-
+// Selección: primero cajas por elemento, luego triángulos solo de los candidatos
 const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2(); let down = null;
+const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3(), hitP = new THREE.Vector3(), tb = new THREE.Box3();
 canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', (e) => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || !H) return;
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || !G) return;
   const r = canvas.getBoundingClientRect();
   ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  // Con transparencia activa se priorizan los valorizados
-  const all = [meshes.red, meshes.gray].filter((x) => x && x.visible);
-  const pref = all.filter((x) => !(x === meshes.gray && $('xray').checked && meshes.red));
-  const hit = ray.intersectObjects(pref, false)[0] || ray.intersectObjects(all, false)[0];
-  if (!hit) return select(null);
-  const u = hit.object.userData;
-  let lo = 0, hi = u.els.length - 1;
-  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (u.triStart[mid] <= hit.faceIndex) lo = mid; else hi = mid - 1; }
-  select(hit.object === meshes.red ? 'red' : 'gray', lo);
+  const ctxPickable = $('ctx').checked;
+  let best = pick(true);
+  if (best < 0 && ctxPickable) best = pick(false);
+  select(best);
+});
+function pick(focusOnly) {
+  const R0 = ray.ray, cand = [];
+  for (let ei = 0; ei < G.n; ei++) {
+    if (!!G.focus[ei] !== focusOnly || G.tS[ei + 1] === G.tS[ei]) continue;
+    const b = G.box; tb.min.set(b[ei * 6], b[ei * 6 + 1], b[ei * 6 + 2]); tb.max.set(b[ei * 6 + 3], b[ei * 6 + 4], b[ei * 6 + 5]);
+    if (R0.intersectBox(tb, hitP)) cand.push([R0.origin.distanceTo(hitP), ei]);
+  }
+  cand.sort((a, b) => a[0] - b[0]);
+  let best = -1, bestD = Infinity;
+  for (const [d, ei] of cand) {
+    if (d > bestD) break;
+    for (let t = G.tS[ei]; t < G.tS[ei + 1]; t++) {
+      const i0 = G.idx[t * 3] * 3, i1 = G.idx[t * 3 + 1] * 3, i2 = G.idx[t * 3 + 2] * 3;
+      vA.fromArray(G.pos, i0); vB.fromArray(G.pos, i1); vC.fromArray(G.pos, i2);
+      if (R0.intersectTriangle(vA, vB, vC, false, hitP)) { const dd = R0.origin.distanceTo(hitP); if (dd < bestD) { bestD = dd; best = ei; } }
+    }
+  }
+  return best;
+}
+
+const FIELDS = [['cat', 'Categoría'], ['alc', 'Alcance'], ['cod', 'Código partida'], ['nom', 'Partida'], ['und', 'Unidad'], ['sec', 'Sector'], ['niv', 'Nivel'],
+  ['fini', 'Ejecutado inicio'], ['ffin', 'Ejecutado fin'], ['prot', 'Protocolo'], ['lib', 'Liberado'], ['fval', 'Fecha valorizado']];
+function select(ei) {
+  if (selLines) { scene.remove(selLines); selLines.geometry.dispose(); selLines = null; }
+  selEl = ei;
+  redraw();
+  const dl = $('infoDl');
+  if (ei < 0) { dl.hidden = true; $('infoEmpty').hidden = false; return; }
+  const v0 = G.vS[ei], v1 = G.vS[ei + 1];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(G.pos.slice(v0 * 3, v1 * 3), 3));
+  const src = G.idx.subarray(G.tS[ei] * 3, G.tS[ei + 1] * 3), li = new Uint32Array(src.length);
+  for (let i = 0; i < src.length; i++) li[i] = src[i] - v0;
+  g.setIndex(new THREE.BufferAttribute(li, 1));
+  selLines = new THREE.LineSegments(new THREE.EdgesGeometry(g, 25), matSel); selLines.renderOrder = 3; g.dispose();
+  scene.add(selLines); redraw();
+
+  const [tag, name, type] = G.head.els[ei];
+  const ri = G.byRow[ei], r = ri >= 0 ? R[ri] : null;
+  const rows = [];
+  rows.push(['Estado', r ? `<span class="pill"><i class="sw" style="background:var(--${r.st})"></i>${ST_LABEL[r.st]}</span>` : '<span class="pill">Sin datos CSII</span>', true]);
+  rows.push(['ElementId', tag || '—']);
+  rows.push(['Nombre', name || '—']);
+  if (r) {
+    for (const [k, l] of FIELDS) {
+      const v = k === 'alc' ? r.alc : r.get(k); if (v) rows.push([l, v]);
+      if (k === 'alc' && r.alcRaw && r.alcRaw !== r.alc) rows.push(['Alcance en Revit', r.alcRaw]);
+    }
+    const link = r.get('link');
+    rows.push(['Link calidad', link ? (/^https:\/\//i.test(link) ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir en ACC</a>` : esc(link)) : '—', true]);
+  } else rows.push(['Tipo IFC', type]);
+  dl.innerHTML = rows.map(([a, b, raw]) => `<dt>${esc(a)}</dt><dd>${raw ? b : esc(b)}</dd>`).join('');
+  dl.hidden = false; $('infoEmpty').hidden = true;
+}
+
+$('byId').addEventListener('submit', (e) => {
+  e.preventDefault(); if (!G) return;
+  const q = $('qId').value.trim();
+  const ei = G.head.els.findIndex((x) => x[0] === q);
+  if (ei < 0) { status(q ? `El ElementId ${q} no tiene geometría en el 3D.` : ''); return; }
+  select(ei); frameBox(elBox(ei), 1.6);
 });
 
-$('buscar').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const q = $('q').value.trim(), f = byTag.get(q);
-  if (!f) { $('qMsg').textContent = q ? `No hay un elemento con geometría y ElementId ${q}.` : ''; return; }
-  $('qMsg').textContent = '';
-  if (f.k === 'gray' && $('onlyRed').checked) { $('onlyRed').checked = false; applyToggles(); }
-  const box = select(f.k, f.i); if (box) frameBox(box, 1.5);
+// CSV de la tabla de partidas (con el filtro actual)
+$('csv').addEventListener('click', () => {
+  const list = partidasFiltradas();
+  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const lines = [['Alcance', 'Codigo', 'Partida', 'Unidad', 'Elementos', 'Con protocolo', 'Con link', 'Valorizados', 'En proceso', 'Pendientes', 'Avance %'].map(q).join(';')];
+  for (const p of list) lines.push([p.alc, p.cod, p.nom, p.und, p.n, p.prot, p.link, p.val, p.proc, p.pend, p.av.toFixed(1).replace('.', ',')].map(q).join(';'));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `partidas_csii_${D.fecha}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 });
 
-// ---- Arranque ----
-const src = new URLSearchParams(location.search).get('modelo') || 'modelo.bin.gz';
-readModel(src)
-  .then((m) => { status('Armando geometría…', true); return new Promise((r) => setTimeout(() => r(m), 30)); })
-  .then(build)
-  .catch((err) => { console.error(err); status('No se pudo cargar el modelo: ' + err.message + (location.protocol === 'file:' ? ' (abre la página desde GitHub Pages o un servidor web, no con doble clic)' : ''), true); });
+function status(t, big = false) { const s = $('status'); s.hidden = !t; s.textContent = t || ''; s.classList.toggle('big', big); }
+
+// ---------------- Arranque ----------------
+themeBg();
+const qs = new URLSearchParams(location.search);
+Promise.all([
+  fetch(qs.get('datos') || 'datos.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status} al descargar datos.json`); return r.json(); }),
+  fetchModel(qs.get('modelo') || 'modelo.bin.gz'),
+]).then(([datos, model]) => {
+  prepData(datos);
+  $('meta').textContent = `Modelo ${datos.modelo} · datos de Revit del ${new Date(datos.fecha + 'T12:00').toLocaleDateString('es-PE')}`;
+  refresh(false);
+  status('Armando el 3D…', true);
+  return new Promise((r) => setTimeout(() => r(model), 30));
+}).then((model) => {
+  const matched = buildGeometry(model);
+  applyColors(); apply3d(); fitFocus();
+  const sinGeo = R.length - matched;
+  $('foot').textContent = `${fmt(R.length)} elementos de Revit con parámetros CSII; ${fmt(matched)} tienen geometría en el 3D. Los ${fmt(sinGeo)} restantes (ejes y otros sin sólido en el IFC) cuentan en los indicadores y la tabla, pero no se dibujan.`;
+  window.__dash = { rows: R.length, els: G.n, matched, partidas: P.size };
+}).catch((err) => {
+  console.error(err);
+  status('No se pudo cargar: ' + err.message + (location.protocol === 'file:' ? ' (abre la página desde GitHub Pages o un servidor web, no con doble clic)' : ''), true);
+});
 </script>
 </body>
 </html>
